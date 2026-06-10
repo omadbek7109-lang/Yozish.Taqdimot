@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Yozish va taqdimot qilish - Yakuniy test 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        .correct-flash {
+            background-color: #22c55e !important;
+            transition: 0.1s;
+        }
+        .wrong-flash {
+            background-color: #ef4444 !important;
+            transition: 0.1s;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #059669, #047857);
+            color: white;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+        }
+        .tab-inactive {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+        body {
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen py-4 px-3">
+
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h1 class="text-xl md:text-2xl font-bold text-white">✍️ Yozish va taqdimot qilish</h1>
+            <p class="text-emerald-200 text-sm">Yakuniy nazorat testlari 2025</p>
+            <p class="text-emerald-300 text-xs mt-1">Hujjatlar · Taqdimot · Ilmiy maqola · Innovatsiya · Infografika · Video · Masofaviy ta'lim</p>
+        </div>
+
+        <!-- Bo'lim Tabs -->
+        <div class="flex flex-wrap gap-2 mb-4 justify-center">
+            <button data-section="0" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-active">1-bo‘lim (1-22)</button>
+            <button data-section="1" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">2-bo‘lim (23-44)</button>
+            <button data-section="2" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">3-bo‘lim (45-66)</button>
+            <button data-section="3" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">4-bo‘lim (67-88)</button>
+            <button data-section="4" class="section-tab px-3 py-2 rounded-xl font-semibold transition-all text-sm md:text-base tab-inactive">5-bo‘lim (89-104)</button>
+        </div>
+
+        <!-- Test Card -->
+        <div class="bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-4 text-white">
+                <div class="flex justify-between items-center">
+                    <span class="font-semibold">📋 <span id="section-name">1-bo‘lim</span> — <span id="current-num">1</span> / <span id="total-num">0</span></span>
+                    <span id="score-badge" class="bg-white/20 px-3 py-1 rounded-full text-sm">⭐ 0 to'g'ri</span>
+                </div>
+                <div class="w-full bg-white/30 rounded-full h-2 mt-3">
+                    <div id="progress-bar" class="bg-yellow-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-area" class="p-5 md:p-6 min-h-[380px]">
+                <!-- Dynamic -->
+            </div>
+
+            <div id="feedback" class="px-5 pb-2 text-center text-sm font-medium hidden"></div>
+
+            <div class="px-5 pb-5 flex gap-3">
+                <button id="restart-btn" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-xl transition">🔄 Bo‘limni qayta boshlash</button>
+            </div>
+        </div>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+                <div class="text-5xl mb-2">📊</div>
+                <h2 class="text-2xl font-bold text-gray-800">Test yakunlandi!</h2>
+                <p class="text-gray-500 mt-1">Bo‘lim yakuni</p>
+                <div class="text-5xl font-bold text-emerald-600 my-2"><span id="final-score">0</span> / <span id="final-total">0</span></div>
+                <div class="w-full bg-gray-200 rounded-full h-3 mb-3">
+                    <div id="final-bar" class="bg-emerald-600 h-3 rounded-full" style="width: 0%"></div>
+                </div>
+                <p id="congrats" class="text-sm text-gray-500 mb-4"></p>
+                <button id="modal-restart" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl transition w-full">🔄 Bo‘limni qayta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TO'LIQ SAVOLLAR (Yozish va taqdimot qilish) ====================
+        
+        // 1-bo'lim: 1-22 savollar (Hujjatlar, ilmiy maqola, o'quv nashrlari)
+        const section0 = [
+            { text: "Ma'lumot-axborot hujjatlari qaysi guruhni o'z ichiga oladi?", options: ["Ariza, bayonnoma, bildirishnoma, dalolatnoma", "Faqat ariza va bayonnoma", "Faqat dalolatnoma va tavsifnoma", "Ishonchnoma va reklama"], correct: "Ariza, bayonnoma, bildirishnoma, dalolatnoma" },
+            { text: "Hujjatlar tuzilishiga ko'ra qanday turlarga bo'linadi?", options: ["Ichki va tashqi", "Kichik va katta", "Qog'ozli va raqamli", "Doimiy va vaqtinchalik"], correct: "Ichki va tashqi" },
+            { text: "Ariza yozishda quyidagilardan qaysi biri zarur emas?", options: ["Ariza yozuvchining turar joyi (ba'zan)", "Ariza matni", "Imzo va sana", "Guvohning tasdiqlashi"], correct: "Guvohning tasdiqlashi" },
+            { text: "Dalolatnoma nima uchun tuziladi?", options: ["Voqea yoki holatni tasdiqlash uchun", "Shikoyat yozish uchun", "Ariza o'rniga", "Rasmiy qaror chiqarish uchun"], correct: "Voqea yoki holatni tasdiqlash uchun" },
+            { text: "Ishonchnoma kim tomonidan tasdiqlanishi kerak?", options: ["Rahbar yoki bosh hisobchi tomonidan", "Faqat xodim tomonidan", "Guvoh tomonidan", "Notarius tomonidan har doim"], correct: "Rahbar yoki bosh hisobchi tomonidan" },
+            { text: "Bildirishnomalar qanday bo'lishi mumkin?", options: ["Ichki va tashqi", "Qog'ozli va elektron", "Kichik va katta", "Rasman va norasman"], correct: "Ichki va tashqi" },
+            { text: "Tavsifnomada quyidagilardan qaysi biri ko'rsatiladi?", options: ["Shaxsning mehnat va ijtimoiy faoliyati", "Faqat moliyaviy ahvoli", "Shaxsning barcha kamchiliklari", "Faqat mukofotlari"], correct: "Shaxsning mehnat va ijtimoiy faoliyati" },
+            { text: "Bayonnoma qanday shaklda yozilishi mumkin?", options: ["Qisqa va to'liq shaklda", "Faqat to'liq shaklda", "Faqat stenografik shaklda", "Konspektiv shaklda"], correct: "Qisqa va to'liq shaklda" },
+            { text: "Ma'lumotnomalarda qanday ma'lumotlar beriladi?", options: ["Mavjud holat yoki voqealar haqida axborot", "Faqat shaxsning daromadlari", "Faoliyatning noaniq ma'lumotlari", "Ijtimoiy hayot haqida"], correct: "Mavjud holat yoki voqealar haqida axborot" },
+            { text: "Hujjatlarning zaruriy qismlari qanday bo'lishi kerak?", options: ["Aniqlik va tuzatishsiz bo'lishi kerak", "Ko'p variantli bo'lishi kerak", "Faqat shaxsiy hujjatlar uchun muhim", "Hamma qismlari ixtiyoriy"], correct: "Aniqlik va tuzatishsiz bo'lishi kerak" },
+            { text: "Ilmiy maqolani yozishdagi asosiy maqsad nima?", options: ["Yangi bilimlarni taqdim etish", "Maqola o'qish", "Ilmiy kitob yozish", "Sinov o'tkazish"], correct: "Yangi bilimlarni taqdim etish" },
+            { text: "Ilmiy maqola qanday tuzilishi kerak?", options: ["Kirish, asosiy qism, xulosa", "Faqat xulosa", "Rasm va diagramma", "Faqat manbalar ro'yxati"], correct: "Kirish, asosiy qism, xulosa" },
+            { text: "Ilmiy maqolada qaysi qism birinchi bo'lib kiritiladi?", options: ["Kirish qismi", "Xulosa", "Tahlil qismi", "Manbalar"], correct: "Kirish qismi" },
+            { text: "Ilmiy maqolada qanday natijalar keltiriladi?", options: ["Asl va yangi natijalar", "Eski natijalar", "Faqat taxminlar", "Noto'g'ri ma'lumotlar"], correct: "Asl va yangi natijalar" },
+            { text: "Xulosa qanday bo'lishi kerak?", options: ["Aniq va qisqa", "Juda uzun", "Noaniq", "Faqat savollar"], correct: "Aniq va qisqa" },
+            { text: "Ilmiy maqolada qanday rasmiy manbalar keltiriladi?", options: ["Ishonchli manbalar", "Faqat ijtimoiy tarmoqlar", "Noaniq manbalar", "Shaxsiy fikrlar"], correct: "Ishonchli manbalar" },
+            { text: "Ilmiy maqola yozishda nima muhim?", options: ["Ma'lumotlar tahlili", "Faqat rasmlar chizish", "Ma'lumotlarni nusxalash", "Xato ma'lumotlar kiritish"], correct: "Ma'lumotlar tahlili" },
+            { text: "Ilmiy maqola qaysi qism bilan tugaydi?", options: ["Xulosa", "Kirish qismi", "Diagramma", "Tasvir"], correct: "Xulosa" },
+            { text: "O'quv nashrlarining asosiy turlaridan biri qaysi?", options: ["Darslik", "Roman", "Jurnal", "Taqdimot"], correct: "Darslik" },
+            { text: "Elektron darslik nima uchun mo'ljallangan?", options: ["Yangi bilim va ko'nikmalarni egallash", "Bo'sh vaqtni o'tkazish", "Rasmiy xat yozish", "O'yin o'ynash"], correct: "Yangi bilim va ko'nikmalarni egallash" },
+            { text: "Xrestomatiya so'zining kelib chiqishi qaysi tilga mansub?", options: ["Yunon", "Lotin", "Fransuz", "Arab"], correct: "Yunon" },
+            { text: "Bibliografiya nima?", options: ["Kitoblar ro'yxati va tavsifi", "Rasmiy hujjat", "O'quv majmuasi", "O'yin dasturi"], correct: "Kitoblar ro'yxati va tavsifi" }
+        ];
+
+        // 2-bo'lim: 23-44 savollar (Ilmiy ish, innovatsion rivojlanish, startap)
+        const section1 = [
+            { text: "Ilmiy ishning asosiy maqsadi nima?", options: ["Yangi ilmiy bilimni olish", "Ma'lumot yig'ish", "Hisobot tuzish", "Reja tayyorlash"], correct: "Yangi ilmiy bilimni olish" },
+            { text: "Ilmiy ishda metodologiya nima uchun muhim?", options: ["Tadqiqotning ilmiy tamoyillarini belgilaydi", "Savollar tuzishda yordam beradi", "Fikrlarni tartibga soladi", "Ko'nikmalarni oshiradi"], correct: "Tadqiqotning ilmiy tamoyillarini belgilaydi" },
+            { text: "Ilmiy ishning kirish qismida nimalar ko'rsatilishi kerak?", options: ["Mavzuning dolzarbligi va adabiyotlar sharxi", "Tadqiqot natijalari", "Xulosa va tavsiyalar", "Faoliyat ko'rsatkichlari"], correct: "Mavzuning dolzarbligi va adabiyotlar sharxi" },
+            { text: "Ilmiy ish uchun mavzuni tanlashda qanday talablar qo'yiladi?", options: ["Yangilik va dolzarblik", "Qiziqarli bo'lishi", "Oson bo'lishi", "Tez bajarilishi"], correct: "Yangilik va dolzarblik" },
+            { text: "Tadqiqotning ilmiy yangiligi qanday ifodalanadi?", options: ["Yangi fakt va yechimlar orqali", "Ilgari o'rganilgan faktlar orqali", "Faqat xulosa orqali", "Fikrlar orqali"], correct: "Yangi fakt va yechimlar orqali" },
+            { text: "Ilmiy ishda adabiyotlar ro'yxati qanday rasmiylashtiriladi?", options: ["Muallifning familiyasi va ismi orqali", "Jurnal yoki kitob nomi orqali", "Faqat manba nomi orqali", "Iqtiboslar orqali"], correct: "Muallifning familiyasi va ismi orqali" },
+            { text: "Xulosa qismida nima keltiriladi?", options: ["Tadqiqot natijalari va tavsiyalar", "Faqat muammo bayoni", "Kirishdagi ma'lumotlar", "Raqamlar va statistikalar"], correct: "Tadqiqot natijalari va tavsiyalar" },
+            { text: "Ilmiy tadqiqot uslubiyoti nima bilan bog'liq?", options: ["Tadqiqot usullari va texnikalari bilan", "Yozish qoidalari bilan", "Fikrlar bilan", "Tadqiqotchining nomi bilan"], correct: "Tadqiqot usullari va texnikalari bilan" },
+            { text: "O'zbekistonda innovatsion rivojlanish strategiyasining asosiy maqsadi nima?", options: ["Ilm-fan va texnologiyalar taraqqiyotini targ'ib qilish hamda ta'lim, ilm-fan va tadbirkorlikni integratsiya qilish", "Startaplar sonini kamaytirish", "Ilmiy loyihalarni faqat hukumat institutlariga cheklash", "Xalqaro tadqiqotlar uchun mablag' ajratishni cheklash"], correct: "Ilm-fan va texnologiyalar taraqqiyotini targ'ib qilish hamda ta'lim, ilm-fan va tadbirkorlikni integratsiya qilish" },
+            { text: "Hujjatda qaysi turdagi ilmiy loyihalar qayd etilgan?", options: ["Fundamental, amaliy va innovatsion loyihalar", "Faqat amaliy loyihalar", "Faqat fundamental loyihalar", "Faqat hukumat loyihalari"], correct: "Fundamental, amaliy va innovatsion loyihalar" },
+            { text: "Fundamental tadqiqot loyihalarining bajarish muddati qancha?", options: ["5 yilgacha", "2 yil", "6 oy", "Belgilangan muddat yo'q"], correct: "5 yilgacha" },
+            { text: "Startapning asosiy xususiyati nimada?", options: ["Yangi mahsulot yoki xizmatni foydalanilmagan uslubda taqdim etishda", "Hukumat tomonidan tartibga solingan xizmatda", "Akademik tadqiqot loyihasida", "Ko'p yillik tajribaga ega kompaniyada"], correct: "Yangi mahsulot yoki xizmatni foydalanilmagan uslubda taqdim etishda" },
+            { text: "Ilmiy faoliyat bo'yicha davlat buyurtmalarini shakllantirishda qaysi tashkilot mas'ul?", options: ["Innovatsion rivojlanish vazirligi", "Xususiy investorlar", "Moliya vazirligi", "Mahalliy davlat organlari"], correct: "Innovatsion rivojlanish vazirligi" },
+            { text: "Amaliy tadqiqot loyihalari odatda qancha vaqt davomida bajariladi?", options: ["3 yilgacha", "1 yil", "5 yil", "Belgilangan muddat yo'q"], correct: "3 yilgacha" },
+            { text: "Startap uchun biznes-reja nima maqsadda ishlab chiqiladi?", options: ["Bozor tahlili, moliyaviy prognozlar va strategiyalarni ko'rsatish uchun", "Faqat potentsial investorlarni ro'yxatga olish uchun", "Hukumat ishtirokini minimallashtirish uchun", "Raqobatni chetlab o'tish uchun"], correct: "Bozor tahlili, moliyaviy prognozlar va strategiyalarni ko'rsatish uchun" },
+            { text: "Ilmiy g'oyani rasmiylashtirish jarayoni nimalarni o'z ichiga oladi?", options: ["Konseptualizatsiya, fizibilitetni baholash va intellektual mulkni ko'rib chiqish", "Bozorga darhol chiqarish", "Faqat fizibilitetni baholash", "G'oyani faqat hukumat idoralariga cheklash"], correct: "Konseptualizatsiya, fizibilitetni baholash va intellektual mulkni ko'rib chiqish" },
+            { text: "Infografika nima?", options: ["Ma'lumotni grafik usulda taqdim etish shakli", "Matn asosida taqdim etish", "Videoyozuv orqali taqdim etish", "Faqat tasvirlar ko'rinishida taqdim etish"], correct: "Ma'lumotni grafik usulda taqdim etish shakli" },
+            { text: "Infografik ma'lumotlar tayyorlashda eng muhim tamoyil nima?", options: ["Ma'lumotni tezkor va tushunarli yetkazish", "Tasvirlarni ortiqcha bezak bilan boyitish", "Matnni maksimal darajada qisqartirish", "Raqamli animatsiyalar qo'shish"], correct: "Ma'lumotni tezkor va tushunarli yetkazish" },
+            { text: "Qaysi dastur infografik ma'lumot tayyorlash uchun ishlatiladi?", options: ["Microsoft PowerPoint", "Notepad", "VLC Media Player", "Google Chrome"], correct: "Microsoft PowerPoint" },
+            { text: "Infografikaning qaysi turi statistik ma'lumotlarni taqdim etadi?", options: ["Analitik infografika", "Reklama infografikasi", "Qiyosiy infografika", "Qurilish infografikasi"], correct: "Analitik infografika" },
+            { text: "Infografikani qaysi sohada qo'llash mumkin?", options: ["Ta'lim va ilmiy tadqiqotlar", "Faqat reklama", "Faqat statistika", "Faqat yo'l belgilari"], correct: "Ta'lim va ilmiy tadqiqotlar" },
+            { text: "Qaysi dastur faqat onlayn infografika yaratish imkonini beradi?", options: ["Canva", "Microsoft Excel", "Adobe Photoshop", "Google Sheets"], correct: "Canva" }
+        ];
+
+        // 3-bo'lim: 45-66 savollar (Taqdimot, PowerPoint, dizayn)
+        const section2 = [
+            { text: "Taqdimot (prezentatsiya) bu?", options: ["Axborotni vizual tarzda yetkazish uchun mo'ljallangan vosita", "Matnni qog'ozli shaklda yetkazish jarayoni", "Faqat hisobotlarni tahlil qilish uchun hujjat", "Rasmlarni tahrirlash uchun dastur"], correct: "Axborotni vizual tarzda yetkazish uchun mo'ljallangan vosita" },
+            { text: "PowerPointda slaydlar o'rtasidagi o'tish effektlari qanday nomlanadi?", options: ["Transitions (O'tishlar)", "Animations", "Layout", "Design"], correct: "Transitions (O'tishlar)" },
+            { text: "Qaysi klaviatura yorlig'i yordamida slayd-shou boshlanadi?", options: ["F5", "Ctrl+D", "Alt+F4", "Ctrl+P"], correct: "F5" },
+            { text: "Slaydlarda matn o'lchamini minimal necha pt qilib tanlash tavsiya etiladi?", options: ["18 pt", "12 pt", "22 pt", "28 pt"], correct: "18 pt" },
+            { text: "PowerPoint'da rang sxemasi nechta rangdan oshmasligi kerak?", options: ["3 rang", "4 rang", "5 rang", "2 rang"], correct: "3 rang" },
+            { text: "PowerPoint dasturida fon uchun qaysi ranglar tavsiya etiladi?", options: ["Pastel ranglar", "Yorqin ranglar", "Qora va oq", "Har qanday rang"], correct: "Pastel ranglar" },
+            { text: "Slaydlar uchun qaysi shriftlar tavsiya etiladi?", options: ["Arial, Tahoma, Verdana", "Comic Sans", "Times Gothic", "Barcha shriftlar"], correct: "Arial, Tahoma, Verdana" },
+            { text: "Animatsiyalardan qanday foydalanish kerak?", options: ["Maqsadga muvofiq va o'lchovli", "Har bir element uchun", "Har qanday usulda", "To'liq qo'llash orqali"], correct: "Maqsadga muvofiq va o'lchovli" },
+            { text: "PowerPoint'da multimedia qo'shish qanday natija beradi?", options: ["Dinamik va qiziqarli taqdimot yaratadi", "Matnni o'zgartiradi", "Ranglarni yaxshilaydi", "Taqdimotni qisqartiradi"], correct: "Dinamik va qiziqarli taqdimot yaratadi" },
+            { text: "Qaysi xatolik taqdimot mazmuniga salbiy ta'sir qilishi mumkin?", options: ["Slaydlarni ortiqcha ma'lumot bilan yuklash", "Rang sxemasidan foydalanmaslik", "Matnni kichik hajmda tanlash", "Bir xil dizaynni saqlash"], correct: "Slaydlarni ortiqcha ma'lumot bilan yuklash" },
+            { text: "Video taqdimotning asosiy vazifasi nimani anglatadi?", options: ["Tasvir, matn va audio yordamida mahsulot, xizmat yoki g'oyani taqdim etish", "Mahsulot yoki xizmatni matn orqali taqdim etish", "Faqat audio yordamida reklama qilish", "Video taqdimotni yuklab olish"], correct: "Tasvir, matn va audio yordamida mahsulot, xizmat yoki g'oyani taqdim etish" },
+            { text: "Videotaqdimot tayyorlashning birinchi bosqichi nima?", options: ["Texnik topshiriqni bajarish", "Grafika va animatsiya yaratish", "Ovoz yozish", "Videoni raqamli media orqali uzatish"], correct: "Texnik topshiriqni bajarish" },
+            { text: "Qaysi dastur statik taqdimotlarni videoga aylantirish uchun eng mos?", options: ["PowerPoint", "Prezi", "Videoscribe", "Vyond"], correct: "PowerPoint" },
+            { text: "Qaysi platformada taqdimotlar ikki marta bosish orqali videoga aylantiriladi?", options: ["Lumen 5", "Powtoon", "Supa", "Movavi"], correct: "Lumen 5" },
+            { text: "Visme platformasining qanday xususiyati uni boshqalardan ajratib turadi?", options: ["Bulutga asoslanganligi va keng shablon kutubxonasiga ega bo'lishi", "Apple qurilmalariga mos kelishi", "Faqat rus tilida ishlashi", "MP4 formatida eksport imkoniyatining yo'qligi"], correct: "Bulutga asoslanganligi va keng shablon kutubxonasiga ega bo'lishi" },
+            { text: "Taqdimot uchun vazifalarni belgilashning asosiy maqsadi nima?", options: ["Maqsadga erishish yo'llarini aniqlash", "Auditoriya e'tiborini jalb qilish", "Kompaniya haqida ma'lumot berish", "Foydalanuvchilarni rag'batlantirish"], correct: "Maqsadga erishish yo'llarini aniqlash" },
+            { text: "Movavi Video Suite dasturning sinov versiyasi va to'liq versiya farqi nimada?", options: ["Sinov versiyasida videolarda Movavi logotipi paydo bo'ladi", "To'liq versiyada effektlarni qo'shib bo'lmaydi", "Sinov versiyasida musiqa qo'shib bo'lmaydi", "To'liq versiyada skrinshotlarni olish imkonsiz"], correct: "Sinov versiyasida videolarda Movavi logotipi paydo bo'ladi" },
+            { text: "Ovoz yozishdan oldin qaysi birini amalga oshirish kerak?", options: ["Mikrofonni kompyuterga ulash", "Musiqa trekini tanlash", "Videoni eksport qilish", "Ekran yozuvini boshlash"], correct: "Mikrofonni kompyuterga ulash" },
+            { text: "Videoni saqlash uchun qaysi parametrni tanlash lozim?", options: ["Video formatini tanlash va saqlash papkasini ko'rsatish", "Faqat video nomini kiritish", "YouTube hisobiga kirish", "Saqlashdan keyin eksport qilish"], correct: "Video formatini tanlash va saqlash papkasini ko'rsatish" },
+            { text: "Videoni tahrirlashning yakuniy bosqichi nima?", options: ["Videoni saqlash va eksport qilish", "Yangi effektlarni qo'shish", "Videoni vaqt jadvaliga joylashtirish", "Matn va ovozlarni sozlash"], correct: "Videoni saqlash va eksport qilish" },
+            { text: "Masofaviy ta'lim muhitining qaysi xususiyati o'quvchilarni qiziqtiradi?", options: ["Yangiliklarni tezkor yetkazish imkoniyati", "O'quvchilarning jismoniy ishtiroki talab etilishi", "Xavfsizlik darajasining pastligi", "Faqat katta yoshdagilar uchun mosligi"], correct: "Yangiliklarni tezkor yetkazish imkoniyati" },
+            { text: "Videokonferensiyaning qaysi afzalligi kompaniya mablag'larini tejashga yordam beradi?", options: ["Vaqtni tejash", "Realizm", "Foydalanish murakkabligi", "Maxsus qurilma talab qilinishi"], correct: "Vaqtni tejash" }
+        ];
+
+        // 4-bo'lim: 67-88 savollar (Zoom, videokonferensiya, masofaviy ta'lim)
+        const section3 = [
+            { text: "Videokonferensiyalar uchun ishlatiladigan maxsus qurilmaning nomi nima?", options: ["Kamera", "Kodak", "Mikser", "Mikrofon"], correct: "Kamera" },
+            { text: "Masofaviy ta'lim uchun videokonferensiya rejimida o'quvchilar qanday muloqot qilishadi?", options: ["Guruh bo'lib video orqali", "Bir-birlari bilan matnli chat orqali", "Faqat o'qituvchi bilan ovozli muloqot orqali", "Telefon orqali"], correct: "Guruh bo'lib video orqali" },
+            { text: "Videokonferensiyalarning qaysi rejimi keng auditoriya uchun mo'ljallangan?", options: ["Video translyatsiya", "Simmetrik videokonferensiya", "Video qo'ng'iroq", "Video qo'ng'iroq"], correct: "Video translyatsiya" },
+            { text: "Zoom platformasi qanday vazifalarni bajarishga imkon beradi?", options: ["Yuzlab odamlarni bir vaqtning o'zida videokonferensiyaga qabul qilish", "Faqat matnli xabarlar yuborish", "Faqat video qo'ng'iroqlar amalga oshirish", "Faqat taqdimot fayllarini yuklash"], correct: "Yuzlab odamlarni bir vaqtning o'zida videokonferensiyaga qabul qilish" },
+            { text: "Zoom platformasida 'Whiteboard' funksiyasi nima uchun ishlatiladi?", options: ["Rasmlar chizish va yozuvlarni bo'lishish uchun", "Faqat matn yozish uchun", "Chat xabarlarini ko'rsatish uchun", "Video yozib olish uchun"], correct: "Rasmlar chizish va yozuvlarni bo'lishish uchun" },
+            { text: "Zoom platformasining qaysi funksiyasi boshqa ishtirokchilar bilan ekraningizni bo'lishishga imkon beradi?", options: ["Screen sharing", "Breakout rooms", "Meeting recording", "Video effects"], correct: "Screen sharing" },
+            { text: "Qaysi Zoom funksiyasi yig'ilish yozuvlarini keyinchalik ko'rib chiqish uchun saqlash imkonini beradi?", options: ["Meeting recording", "Breakout rooms", "Screen annotation", "Video effects"], correct: "Meeting recording" },
+            { text: "O'qituvchilar uchun uslubiy qo'llanma nimalarni o'z ichiga oladi?", options: ["Ma'ruza va seminar tavsiyalari", "Sport mashg'ulotlari", "Rasmiy kecha tadbirlari", "Badiiy filmlar"], correct: "Ma'ruza va seminar tavsiyalari" },
+            { text: "O'quv-uslubiy qo'llanma nimani ifodalaydi?", options: ["O'quv va uslubiy materiallarning birlashmasi", "Faqat uslubiy ko'rsatmalar", "Tezkor yordam qo'llanmasi", "Badiiy asarlar to'plami"], correct: "O'quv va uslubiy materiallarning birlashmasi" },
+            { text: "O'quv dasturi qaysi hujjat sifatida tan olinadi?", options: ["Fanning asosiy hujjati", "Shaxsiy jurnal", "Sport daftari", "Ma'naviy qo'llanma"], correct: "Fanning asosiy hujjati" },
+            { text: "Multimediya darsliklarning qanday xususiyati mavjud?", options: ["Uch o'lchamli grafik, ovozli va video materiallar", "Faqat matnli sahifalar", "Xomashyo ta'minoti", "Mavjudlik rejimi"], correct: "Uch o'lchamli grafik, ovozli va video materiallar" },
+            { text: "Darslik qanday bo'lishi kerak?", options: ["Fanning dasturini to'liq qamrab olishi kerak", "Shaxsiy ishlar uchun moslashgan", "Qisqa va to'ldirilmagan", "Rasmiy hujjat bo'lmasligi kerak"], correct: "Fanning dasturini to'liq qamrab olishi kerak" },
+            { text: "Infografikaning kamchiligi nima?", options: ["Uni yaratish vaqt va ijod talab qiladi", "Tasvirlar haddan tashqari yorqin bo'ladi", "Raqamli ko'rinishda taqdim etiladi", "Faqat grafiklar orqali ishlatiladi"], correct: "Uni yaratish vaqt va ijod talab qiladi" },
+            { text: "Infografika orqali nimaga erishish mumkin?", options: ["Ma'lumotni tezkor va samarali yetkazish", "Faqat rasm chizish imkoniyati", "Faqat hisobot tayyorlash", "Matnli ma'lumotni to'liq o'zgartirish"], correct: "Ma'lumotni tezkor va samarali yetkazish" },
+            { text: "Infografikada qanday elementlar mavjud bo'lmaydi?", options: ["Video animatsiyalar", "Diagrammalar", "Matn bo'laklari", "Raqamli grafiklar"], correct: "Video animatsiyalar" },
+            { text: "Infografikani yaxshi tayyorlashning asosiy qoidasi nima?", options: ["Vizual va matnli elementlarni muvozanatda saqlash", "Faqat rang-barang tasvirlarni qo'shish", "Hamma ma'lumotni matnga aylantirish", "Minimal dizaynni qo'llash"], correct: "Vizual va matnli elementlarni muvozanatda saqlash" },
+            { text: "Ilmiy ishda ilovalar qaysi hollarda qo'shiladi?", options: ["Matnni qo'shimcha materiallar bilan to'ldirish uchun", "Fikrlarni tasdiqlash uchun", "Kirish qismiga qo'shimcha sifatida", "Asosiy matnni qisqartirish uchun"], correct: "Matnni qo'shimcha materiallar bilan to'ldirish uchun" },
+            { text: "Loyihaning titul varag'ida nima ko'rsatilishi kerak?", options: ["Tashkilotning yuridik nomi, loyiha turi va bajarilish muddati", "Moliyaviy prognozlar", "Raqobatchilar to'g'risidagi ma'lumot", "Faqat loyiha rahbari kontaktlari"], correct: "Tashkilotning yuridik nomi, loyiha turi va bajarilish muddati" },
+            { text: "Innovatsion rivojlanish vazirligining yangi mexanizmi nima maqsadda joriy qilingan?", options: ["Tadqiqotlarni amaliy natijaga yo'naltirish va olimlarni qo'llab-quvvatlash", "Ilmiy tadqiqotlar hajmini cheklash", "Faqat noxohlagan loyihalarni qo'llab-quvvatlash", "Yangi startaplar tuzilishini cheklash"], correct: "Tadqiqotlarni amaliy natijaga yo'naltirish va olimlarni qo'llab-quvvatlash" },
+            { text: "Videokonferensiya orqali matnli, audio va videoli ma'lumotlarni uzatish qanday amalga oshadi?", options: ["Bir vaqtning o'zida interaktiv tarzda", "Oldindan yozib olinib, keyin yetkaziladi", "Faqat ovoz va video bilan", "Faqat real vaqt rejimida"], correct: "Bir vaqtning o'zida interaktiv tarzda" },
+            { text: "O'zbekiston Respublikasida darsliklarning qayta yangilanishi qanday tartibda amalga oshiriladi?", options: ["Vazirlar Mahkamasining qarori asosida", "Shaxsiy reja bo'yicha", "Xususiy tashkilotlar tomonidan", "Talabalar tanlovi orqali"], correct: "Vazirlar Mahkamasining qarori asosida" },
+            { text: "Hujjatlarning zaruriy qismlari qanday bo'lishi kerak?", options: ["Aniqlik va tuzatishsiz bo'lishi kerak", "Ko'p variantli bo'lishi kerak", "Faqat shaxsiy hujjatlar uchun muhim", "Hamma qismlari ixtiyoriy"], correct: "Aniqlik va tuzatishsiz bo'lishi kerak" }
+        ];
+
+        // 5-bo'lim: 89-104 savollar (qo'shimcha va yakunlovchi savollar)
+        const section4 = [
+            { text: "Taqdimotning asosiy vazifasi nima?", options: ["Axborotni vizual tarzda yetkazish", "Matnni qog'ozli shaklda yetkazish", "Hisobotlarni tahlil qilish", "Rasmlarni tahrirlash"], correct: "Axborotni vizual tarzda yetkazish" },
+            { text: "PowerPoint'da slaydlar o'rtasidagi o'tish effektlari qanday nomlanadi?", options: ["Transitions", "Animations", "Layout", "Design"], correct: "Transitions" },
+            { text: "Slayd-shou qaysi klaviatura yorlig'i bilan boshlanadi?", options: ["F5", "Ctrl+D", "Alt+F4", "Ctrl+P"], correct: "F5" },
+            { text: "Slaydlarda matn o'lchami minimal necha pt bo'lishi kerak?", options: ["18 pt", "12 pt", "22 pt", "28 pt"], correct: "18 pt" },
+            { text: "PowerPoint'da rang sxemasi nechta rangdan oshmasligi kerak?", options: ["3 rang", "4 rang", "5 rang", "2 rang"], correct: "3 rang" },
+            { text: "Fon uchun qaysi ranglar tavsiya etiladi?", options: ["Pastel ranglar", "Yorqin ranglar", "Qora va oq", "Har qanday rang"], correct: "Pastel ranglar" },
+            { text: "Slaydlar uchun qaysi shriftlar tavsiya etiladi?", options: ["Arial, Tahoma, Verdana", "Comic Sans", "Times Gothic", "Barcha shriftlar"], correct: "Arial, Tahoma, Verdana" },
+            { text: "Animatsiyalardan qanday foydalanish kerak?", options: ["Maqsadga muvofiq va o'lchovli", "Har bir element uchun", "Har qanday usulda", "To'liq qo'llash orqali"], correct: "Maqsadga muvofiq va o'lchovli" },
+            { text: "Multimedia qo'shish qanday natija beradi?", options: ["Dinamik va qiziqarli taqdimot", "Matnni o'zgartiradi", "Ranglarni yaxshilaydi", "Taqdimotni qisqartiradi"], correct: "Dinamik va qiziqarli taqdimot" },
+            { text: "Qanday xatolik taqdimot mazmuniga salbiy ta'sir qiladi?", options: ["Slaydlarni ortiqcha ma'lumot bilan yuklash", "Rang sxemasidan foydalanmaslik", "Matnni kichik hajmda tanlash", "Bir xil dizaynni saqlash"], correct: "Slaydlarni ortiqcha ma'lumot bilan yuklash" },
+            { text: "Ilmiy ishning asosiy maqsadi nima?", options: ["Yangi ilmiy bilimni olish", "Ma'lumot yig'ish", "Hisobot tuzish", "Reja tayyorlash"], correct: "Yangi ilmiy bilimni olish" },
+            { text: "Ilmiy maqola qanday tuzilishi kerak?", options: ["Kirish, asosiy qism, xulosa", "Faqat xulosa", "Rasm va diagramma", "Faqat manbalar ro'yxati"], correct: "Kirish, asosiy qism, xulosa" },
+            { text: "Ilmiy maqolada birinchi qaysi qism kiritiladi?", options: ["Kirish qismi", "Xulosa", "Tahlil qismi", "Manbalar"], correct: "Kirish qismi" },
+            { text: "Xulosa qanday bo'lishi kerak?", options: ["Aniq va qisqa", "Juda uzun", "Noaniq", "Faqat savollar"], correct: "Aniq va qisqa" },
+            { text: "Infografikani qaysi sohada qo'llash mumkin?", options: ["Ta'lim va ilmiy tadqiqotlar", "Faqat reklama", "Faqat statistika", "Faqat yo'l belgilari"], correct: "Ta'lim va ilmiy tadqiqotlar" },
+            { text: "Bibliografiya nima?", options: ["Kitoblar ro'yxati va tavsifi", "Rasmiy hujjat", "O'quv majmuasi", "O'yin dasturi"], correct: "Kitoblar ro'yxati va tavsifi" }
+        ];
+
+        const allSections = [section0, section1, section2, section3, section4];
+        const sectionNames = ["1-bo‘lim (Hujjatlar va ilmiy maqola)", "2-bo‘lim (Ilmiy ish va innovatsiya)", "3-bo‘lim (Taqdimot va dizayn)", "4-bo‘lim (Zoom va masofaviy ta'lim)", "5-bo‘lim (Yakunlovchi savollar)"];
+
+        let currentSection = 0;
+        let shuffledQuestions = [];
+        let userAnswers = [];
+        let currentIndex = 0;
+        let isLocked = false;
+        let totalQuestions = 0;
+
+        // DOM elements
+        const questionArea = document.getElementById('question-area');
+        const currentNumSpan = document.getElementById('current-num');
+        const totalNumSpan = document.getElementById('total-num');
+        const scoreBadge = document.getElementById('score-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const restartBtn = document.getElementById('restart-btn');
+        const feedbackDiv = document.getElementById('feedback');
+        const resultModal = document.getElementById('result-modal');
+        const finalScoreSpan = document.getElementById('final-score');
+        const finalTotalSpan = document.getElementById('final-total');
+        const finalBar = document.getElementById('final-bar');
+        const congratsSpan = document.getElementById('congrats');
+        const modalRestart = document.getElementById('modal-restart');
+        const sectionNameSpan = document.getElementById('section-name');
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleOptions(question) {
+            return shuffleArray([...question.options]);
+        }
+
+        function loadSection(sectionIdx) {
+            currentSection = sectionIdx;
+            const sectionData = allSections[currentSection];
+            shuffledQuestions = shuffleArray([...sectionData]);
+            totalQuestions = shuffledQuestions.length;
+            userAnswers = new Array(totalQuestions).fill(null);
+            currentIndex = 0;
+            isLocked = false;
+            feedbackDiv.classList.add('hidden');
+            sectionNameSpan.innerText = sectionNames[currentSection];
+            renderQuestion();
+            updateStats();
+        }
+
+        function updateStats() {
+            const correctCount = userAnswers.reduce((acc, ans, idx) => {
+                if (ans === null) return acc;
+                return acc + (ans === shuffledQuestions[idx].correct ? 1 : 0);
+            }, 0);
+            scoreBadge.innerHTML = `⭐ ${correctCount} to'g'ri`;
+            const answered = userAnswers.filter(a => a !== null).length;
+            const percent = (answered / totalQuestions) * 100;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function renderQuestion() {
+            if (currentIndex >= totalQuestions) {
+                showResults();
+                return;
+            }
+            const q = shuffledQuestions[currentIndex];
+            const shuffledOpts = shuffleOptions(q);
+            
+            let html = `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm text-emerald-500 font-semibold bg-emerald-100 px-3 py-1 rounded-full">Savol ${currentIndex+1}/${totalQuestions}</span>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold text-gray-800 mb-5 leading-relaxed">${escapeHtml(q.text)}</h2>
+                    <div class="space-y-3">
+            `;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            shuffledOpts.forEach((opt, idx) => {
+                const isSelected = (userAnswers[currentIndex] === opt);
+                html += `
+                    <button class="option-btn w-full text-left p-3 rounded-xl border-2 ${isSelected ? 'bg-emerald-100 border-emerald-500' : 'bg-gray-50 border-gray-200 hover:border-emerald-300'} flex items-start gap-3" data-value="${escapeHtml(opt)}">
+                        <span class="font-bold text-emerald-600 min-w-[30px]">${letters[idx]}.</span>
+                        <span class="flex-1">${escapeHtml(opt)}</span>
+                    </button>
+                `;
+            });
+            
+            html += `</div></div>`;
+            questionArea.innerHTML = html;
+            
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (isLocked) return;
+                    const selected = btn.getAttribute('data-value');
+                    handleAnswer(selected, btn);
+                });
+            });
+            
+            totalNumSpan.innerText = totalQuestions;
+            currentNumSpan.innerText = currentIndex + 1;
+        }
+        
+        function handleAnswer(selected, btnElement) {
+            const currentQ = shuffledQuestions[currentIndex];
+            const isCorrect = (selected === currentQ.correct);
+            
+            userAnswers[currentIndex] = selected;
+            updateStats();
+            
+            isLocked = true;
+            
+            if (isCorrect) {
+                btnElement.classList.add('correct-flash');
+                showFeedback("✅ To‘g‘ri javob!", "text-green-600");
+                setTimeout(() => {
+                    btnElement.classList.remove('correct-flash');
+                    moveToNext();
+                }, 800);
+            } else {
+                btnElement.classList.add('wrong-flash');
+                showFeedback(`❌ Noto‘g‘ri! To‘g‘ri javob: ${currentQ.correct}`, "text-red-600");
+                setTimeout(() => {
+                    btnElement.classList.remove('wrong-flash');
+                    moveToNext();
+                }, 3000);
+            }
+        }
+        
+        function moveToNext() {
+            if (currentIndex + 1 < totalQuestions) {
+                currentIndex++;
+                renderQuestion();
+                isLocked = false;
+                feedbackDiv.classList.add('hidden');
+            } else if (currentIndex + 1 === totalQuestions) {
+                currentIndex++;
+                isLocked = false;
+                feedbackDiv.classList.add('hidden');
+                showResults();
+            } else {
+                isLocked = false;
+            }
+        }
+        
+        function showFeedback(msg, colorClass) {
+            feedbackDiv.innerHTML = `<span class="${colorClass} font-medium">${msg}</span>`;
+            feedbackDiv.classList.remove('hidden');
+        }
+        
+        function showResults() {
+            const correctCount = userAnswers.reduce((acc, ans, idx) => {
+                if (ans === null) return acc;
+                return acc + (ans === shuffledQuestions[idx].correct ? 1 : 0);
+            }, 0);
+            const percent = Math.round((correctCount / totalQuestions) * 100);
+            finalScoreSpan.innerText = correctCount;
+            finalTotalSpan.innerText = totalQuestions;
+            finalBar.style.width = `${percent}%`;
+            
+            if (percent >= 80) congratsSpan.innerHTML = "🎉 Ajoyib! Yozish va taqdimot qilishni mukammal bilasiz!";
+            else if (percent >= 60) congratsSpan.innerHTML = "👍 Yaxshi! Yana bir marta takrorlang.";
+            else congratsSpan.innerHTML = "📚 Qayta o‘rganib, testni takrorlang.";
+            
+            resultModal.classList.remove('hidden');
+        }
+        
+        function restartCurrentSection() {
+            resultModal.classList.add('hidden');
+            loadSection(currentSection);
+        }
+        
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Tab switching
+        document.querySelectorAll('.section-tab').forEach((tab, idx) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.section-tab').forEach(t => {
+                    t.classList.remove('tab-active');
+                    t.classList.add('tab-inactive');
+                });
+                tab.classList.remove('tab-inactive');
+                tab.classList.add('tab-active');
+                loadSection(idx);
+            });
+        });
+        
+        restartBtn.addEventListener('click', restartCurrentSection);
+        modalRestart.addEventListener('click', () => {
+            resultModal.classList.add('hidden');
+            loadSection(currentSection);
+        });
+        
+        // Start with first section
+        loadSection(0);
+    </script>
+</body>
+</html>
